@@ -54,11 +54,18 @@ LibreWolf's defaults stay, with three changes. All are set in
   turned off one at a time. Firefox's newer Fingerprinting Protection
   covers the same protections ("targets"), and each one can be switched
   off. `privacy.fingerprintingProtection.overrides` turns on every target
-  except two, so pages follow the desktop's dark theme
-  (`CSSPrefersColorScheme`) and see the real time zone instead of UTC
-  (`JSDateTimeUTC`). Sites such as Prosperous Universe need the time zone
-  to show local times
-  ([0051](../decisions/0051-librewolf-real-time-zone.md)).
+  except these:
+  - `CSSPrefersColorScheme`, so pages follow the desktop's dark theme.
+  - `JSDateTimeUTC`, so pages see the real time zone instead of UTC.
+    Sites such as Prosperous Universe need it to show local times
+    ([0051](../decisions/0051-librewolf-real-time-zone.md)).
+  - The three canvas extraction targets (`CanvasImageExtractionPrompt`,
+    `CanvasExtractionBeforeUserInputIsBlocked`,
+    `CanvasExtractionFromThirdPartiesIsBlocked`). They hand pages a
+    placeholder when they read back a canvas, so images drawn through one
+    look covered by an overlay. Canvas randomization stays on and adds
+    noise to what pages read
+    ([0052](../decisions/0052-librewolf-canvas-extraction.md)).
 - **WebGL allowed:** LibreWolf blocks WebGL on every site until it's
   allowed for that site (`librewolf.webgl.prompt`), and its build also
   hides the question (`librewolf.webgl.prompt.hide`). Pages that need

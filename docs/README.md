@@ -142,6 +142,7 @@ for the format.
 | [0049](decisions/0049-librewolf-bookmark-sync.md) | LibreWolf bookmarks sync through floccus, encrypted, to Google Drive |
 | [0050](decisions/0050-losslesscut.md) | LosslessCut on tiki-rig for cutting squash footage, not a full editor |
 | [0051](decisions/0051-librewolf-real-time-zone.md) | LibreWolf tells every site the real time zone, not UTC |
+| [0052](decisions/0052-librewolf-canvas-extraction.md) | LibreWolf lets pages read back their canvases |
 
 ## Writing a page
 

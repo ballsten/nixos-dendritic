@@ -94,10 +94,20 @@
             # Protection with every target applies the same protections,
             # minus the ones turned off here: sites follow the desktop's dark
             # theme, and see the real time zone instead of UTC, which sites
-            # such as Prosperous Universe need to show local times.
+            # such as Prosperous Universe need to show local times. Pages
+            # can also read back what they draw on a canvas, so images drawn
+            # through one aren't covered by a blank placeholder; canvas
+            # randomization still adds noise to what they read.
             "privacy.resistFingerprinting" = false;
             "privacy.fingerprintingProtection" = true;
-            "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC";
+            "privacy.fingerprintingProtection.overrides" = lib.concatStringsSep "," [
+              "+AllTargets"
+              "-CSSPrefersColorScheme"
+              "-JSDateTimeUTC"
+              "-CanvasImageExtractionPrompt"
+              "-CanvasExtractionBeforeUserInputIsBlocked"
+              "-CanvasExtractionFromThirdPartiesIsBlocked"
+            ];
             # LibreWolf blocks WebGL until it's allowed per site, and hides
             # the prompt, so pages that need it silently fail. Allow it
             # everywhere, as Firefox does; sites still get a generic GPU name.
