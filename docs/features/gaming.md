@@ -122,6 +122,9 @@ support is new and upstream calls it experimental.
   The approval is kept ([desktop](desktop.md)). Its other shortcuts
   (item info, manual check, switching game) have no key; add them to the
   same table to use them.
+- **Colours:** keep its *System* theme. It then draws with KDE's style,
+  which reads Noctalia's colours from `kdeglobals`
+  ([theme](theme.md#templates)), so the overlay matches the desktop.
 - **Starting it:** **Looting Glass** in the launcher. It stays in the
   tray (Noctalia's) until quit from there.
 - **Package:** not in nixpkgs. `gaming.nix` builds it from source with

@@ -54,11 +54,19 @@ the hook finds it already present.
 | kitty | `~/.config/kitty/themes/colours.conf` | `programs.kitty.extraConfig` |
 | GTK 3 | `~/.config/gtk-3.0/noctalia.css` | `gtk.gtk3.extraCss` |
 | GTK 4 | `~/.config/gtk-4.0/noctalia.css` | `gtk.gtk4.extraCss` |
+| KDE colour scheme | `~/.local/share/color-schemes/noctalia.colors`, merged into `~/.config/kdeglobals` | None needed: nothing else writes `kdeglobals` |
 
 To add an app, add its ID to `theme.templates.builtin_ids` and declare its
 include. `noctalia theme --list-templates` lists the built-in templates.
 kitty is the exception: it uses a template of this module's own, described
 below.
+
+The KDE colour scheme is for Qt Quick apps drawn with KDE's own style
+(Kirigami and qqc2-desktop-style), such as [Looting Glass](gaming.md#looting-glass)
+with its *System* theme. That style takes its colours from `kdeglobals`, not
+from a Qt palette, and without one it falls back to Breeze's light colours.
+Noctalia rewrites `kdeglobals` when it starts and on every palette change;
+a running app may only pick up a change when it's restarted.
 
 ## Terminal colours
 
