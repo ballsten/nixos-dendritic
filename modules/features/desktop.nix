@@ -48,6 +48,10 @@
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
+      # Umbriel's approvals of apps' global shortcuts (global-shortcuts.json).
+      # Each needs a physical Enter, so they'd be asked again on every boot.
+      home.persistence."/persist".directories = [ ".local/state/umbriel" ];
+
       programs = {
         umbriel = {
           enable = true;

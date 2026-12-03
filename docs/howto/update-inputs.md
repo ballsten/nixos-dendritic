@@ -63,12 +63,17 @@ and `hash`. Check each one for a newer release:
 | Package | Module | Latest release |
 |---|---|---|
 | [Sidekick](../features/gaming.md#sidekick) | `modules/features/gaming.nix` | `gh release view -R Sidekick-Poe/Sidekick --json tagName -q .tagName` |
+| [Looting Glass](../features/gaming.md#looting-glass) | `modules/features/gaming.nix` | `gh release view -R looting-glass/desktop --json tagName -q .tagName` |
 
 If there's a newer one, set `version` to it, then get the new `hash`:
 
 ```sh
 nix store prefetch-file --json <url with the new version> | jq -r .hash
 ```
+
+Looting Glass is built from source, so it has a `cargoHash` too. Set
+`hash` and `cargoHash` to `lib.fakeHash`, build, and copy each `got:`
+hash from the errors (the source first, then the vendored crates).
 
 Commit each bump separately from `flake.lock`, and list it with the
 inputs in the PR description. The `nvd diff` in step 3 shows it too, so

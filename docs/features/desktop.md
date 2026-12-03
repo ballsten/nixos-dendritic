@@ -9,7 +9,7 @@ noctalia-greeter login screen, with PipeWire for audio.
 | Aspects | `nixos.desktop`, `homeManager.desktop` |
 | Hosts | All, through `workstation` |
 | Inputs | `umbriel` (home-manager module only) |
-| Persists | `/var/lib/bluetooth` |
+| Persists | `/var/lib/bluetooth`; `~/.local/state/umbriel` |
 | Secrets | None |
 
 ## System side
@@ -39,6 +39,10 @@ Every home-manager user on the host gets `homeManager.desktop` through
   binary cache. The generated config includes the packaged default config
   first, so its keybinds and rules are kept and settings here override
   them.
+- Umbriel asks before it gives an app a global shortcut through the
+  GlobalShortcuts portal, and only a physical <kbd>Enter</kbd> approves
+  it. It remembers approvals in `~/.local/state/umbriel`, which is
+  persisted so they aren't asked again after every boot.
 - `programs.noctalia` runs the shell as a systemd user service. Apps
   started from its launcher, dock or taskbar run as their own transient
   units (`shell.launch_apps_as_systemd_services`), named

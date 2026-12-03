@@ -10,7 +10,7 @@ that game import it; it is never part of `workstation`.
 | Hosts | `tiki-rig` (#9) |
 | Inputs | None |
 | Unfree | `steam`, `steam-unwrapped` |
-| Persists | `~/.local/share/Steam` on `/games`; `~/.config/unity3d`, `~/.local/share/RustyPathOfBuilding1`, `~/.local/share/RustyPathOfBuilding2` and `~/.config/sidekick` on `/persist` |
+| Persists | `~/.local/share/Steam` on `/games`; `~/.config/unity3d`, `~/.local/share/RustyPathOfBuilding1`, `~/.local/share/RustyPathOfBuilding2`, `~/.config/sidekick` and `~/.config/lootingglass` on `/persist` |
 | Secrets | None |
 
 ## System side
@@ -27,8 +27,8 @@ that game import it; it is never part of `workstation`.
 ## User side
 
 Every home-manager user on the host gets `rusty-path-of-building` (Path of
-Building for PoE 1 and 2), [Sidekick](#sidekick) and
-[launcher entries for Steam games](#steam-games-in-the-launcher) through
+Building for PoE 1 and 2), [Sidekick](#sidekick),
+[Looting Glass](#looting-glass) and [launcher entries for Steam games](#steam-games-in-the-launcher) through
 `home-manager.sharedModules`.
 
 ## Steam games in the launcher
@@ -97,6 +97,45 @@ either (#99). The web variant needs neither.
   else has it. The launcher always opens 5000.
 - **Data:** settings, the chosen league and the price cache live in
   `~/.config/sidekick/sidekick.db`, which is persisted.
+
+## Looting Glass
+
+[Looting Glass](https://github.com/looting-glass/desktop) price-checks
+Path of Exile 1 and 2 items over the game, without leaving it: hover an
+item and press <kbd>Mod</kbd>+<kbd>D</kbd>. It's on trial alongside
+Sidekick ([0053](../decisions/0053-looting-glass.md)); its Umbriel
+support is new and upstream calls it experimental.
+
+- **How it works on Umbriel:** the app shows its price over the game as
+  a layer-shell surface. It copies the hovered item by typing
+  <kbd>Ctrl</kbd>+<kbd>C</kbd> on a Wayland virtual keyboard, reads the
+  clipboard through data-control, and refocuses the game with
+  `umbriel msg window-focus`. Its window shows what it picked under
+  *Settings → Shortcuts*.
+- **Shortcut:** the app registers its shortcuts through Umbriel's
+  GlobalShortcuts portal, so they only exist while it runs. It asks for
+  <kbd>Ctrl</kbd>+<kbd>D</kbd>, but Umbriel binds can't be limited to the
+  game, and that would take <kbd>Ctrl</kbd>+<kbd>D</kbd> from every app.
+  `gaming` overrides it to <kbd>Mod</kbd>+<kbd>D</kbd> in
+  `programs.umbriel.settings.global_shortcuts`. The first time, Umbriel
+  shows an approval panel; press <kbd>Enter</kbd> on the real keyboard.
+  The approval is kept ([desktop](desktop.md)). Its other shortcuts
+  (item info, manual check, switching game) have no key; add them to the
+  same table to use them.
+- **Starting it:** **Looting Glass** in the launcher. It stays in the
+  tray (Noctalia's) until quit from there.
+- **Package:** not in nixpkgs. `gaming.nix` builds it from source with
+  `rustPlatform.buildRustPackage`, Qt 6 and LayerShellQt. cxx-qt finds
+  Qt through qmake, so the build points `QMAKE` at a `qt6.env` holding
+  qtbase and qtdeclarative. rustls' crypto links to nixpkgs' `aws-lc`.
+  To update, change `version`, `hash` and `cargoHash`; every input
+  update checks for a new release
+  ([Update flake inputs](../howto/update-inputs.md#5-check-pinned-packages)).
+  The app doesn't update itself when run from the Nix store; it only
+  says a new version exists, so ignore that notice.
+- **Data:** settings, league and theme in `~/.config/lootingglass`, which
+  is persisted. `~/.local/state/lootingglass` only holds its lock file
+  and is wiped.
 
 ## Better Trading
 
