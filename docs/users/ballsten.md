@@ -43,6 +43,13 @@ Set up in `home.nix`:
 - Claude Code, with `CLAUDE_CONFIG_DIR=~/.claude` so its `.claude.json`
   lives inside `~/.claude`. A persisted single file breaks when a program
   saves it by renaming a new file over it.
+- Claude Code's `claude-cli://` link handler in `xdg.mimeApps`. Claude Code
+  writes `mimeapps.list` itself each time it starts, which leaves a plain
+  file where home-manager's link was. home-manager then refuses to replace
+  that file and the switch fails, so both `mimeapps.list` copies
+  (`~/.config` and `~/.local/share/applications`) are set to `force`. The
+  handler is declared so it isn't lost when home-manager takes the file
+  back.
 - helix, fish, and git with the user's name and email. Pushes to
   `https://github.com/` URLs go over SSH instead (`pushInsteadOf`), with the
   key from sops, so every clone can push; fetches stay on HTTPS.
