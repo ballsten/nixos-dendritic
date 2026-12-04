@@ -34,6 +34,22 @@ _: {
           ];
         };
 
+        xdg = {
+          # Claude Code registers its claude-cli:// link handler each time it
+          # starts, by writing mimeapps.list itself. Declare the handler here
+          # so it survives home-manager taking the file back.
+          mimeApps = {
+            enable = true;
+            defaultApplications."x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+          };
+
+          # Claude Code's write leaves a plain file where home-manager's link
+          # was, and home-manager then refuses to replace it, failing the
+          # switch. Always overwrite both copies home-manager links.
+          configFile."mimeapps.list".force = true;
+          dataFile."applications/mimeapps.list".force = true;
+        };
+
         programs = {
           helix.enable = true;
 
