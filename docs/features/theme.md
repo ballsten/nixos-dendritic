@@ -61,10 +61,13 @@ include. `noctalia theme --list-templates` lists the built-in templates.
 kitty is the exception: it uses a template of this module's own, described
 below.
 
-The KDE colour scheme is for Qt Quick apps drawn with KDE's own style
-(Kirigami and qqc2-desktop-style), such as [Looting Glass](gaming.md#looting-glass)
-with its *System* theme. That style takes its colours from `kdeglobals`, not
-from a Qt palette, and without one it falls back to Breeze's light colours.
+The KDE colour scheme is for Qt apps that read `kdeglobals`. KDE's Qt
+Quick style (Kirigami and qqc2-desktop-style) takes its colours from it,
+and without it falls back to Breeze's light colours. KDE's Qt platform
+theme (`QT_QPA_PLATFORMTHEME=kde`, from `plasma-integration`) fills an
+app's Qt palette from it. It isn't set desktop-wide; an app that needs it
+sets it in its own wrapper, as [Looting Glass](gaming.md#looting-glass)
+does.
 Noctalia rewrites `kdeglobals` when it starts and on every palette change;
 a running app may only pick up a change when it's restarted.
 

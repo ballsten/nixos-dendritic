@@ -122,9 +122,15 @@ support is new and upstream calls it experimental.
   The approval is kept ([desktop](desktop.md)). Its other shortcuts
   (item info, manual check, switching game) have no key; add them to the
   same table to use them.
-- **Colours:** keep its *System* theme. It then draws with KDE's style,
-  which reads Noctalia's colours from `kdeglobals`
-  ([theme](theme.md#templates)), so the overlay matches the desktop.
+- **Colours:** keep its *System* theme. Its controls then use KDE's
+  style, and its overlay draws from the Qt app palette. Both come from
+  Noctalia's colours in `kdeglobals` ([theme](theme.md#templates)). Only
+  a platform theme fills that palette, so the wrapper sets
+  `QT_QPA_PLATFORMTHEME=kde` (from `plasma-integration`), for this app
+  only. Without it, the overlay is Qt's default light palette, with
+  barely readable text. qt6ct with Noctalia's `qt` template was tried
+  too. It costs 1 MiB rather than about 260 MiB, but its font settings
+  made the overlay overflow, and the item name was hard to read.
 - **Starting it:** **Looting Glass** in the launcher. It stays in the
   tray (Noctalia's) until quit from there.
 - **Package:** not in nixpkgs. `gaming.nix` builds it from source with

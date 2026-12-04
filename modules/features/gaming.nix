@@ -117,7 +117,15 @@
               layer-shell-qt
               kirigami
               qqc2-desktop-style
+              # KDE's Qt platform theme, which fills the app palette from
+              # ~/.config/kdeglobals (Noctalia's colours, from theme).
+              plasma-integration
             ];
+
+            # The overlay draws from the app palette, which only a platform
+            # theme sets; without one it's Qt's light default. Only for this
+            # app, so other Qt apps are left as they are.
+            qtWrapperArgs = [ "--set QT_QPA_PLATFORMTHEME kde" ];
 
             # The Qt setup hook sets QMAKE, so override it here.
             preConfigure = ''
