@@ -168,6 +168,12 @@ in
                   "umbriel"
                   "gtk3"
                   "gtk4"
+                  # A KDE colour scheme, merged into ~/.config/kdeglobals.
+                  # Qt Quick apps drawn with KDE's style (Kirigami,
+                  # qqc2-desktop-style, e.g. Looting Glass) read their
+                  # colours from it, not from a Qt palette. Nothing else
+                  # writes kdeglobals, so no include is needed.
+                  "kcolorscheme"
                 ];
 
                 # Terminal colours that stay recognisable on any wallpaper.

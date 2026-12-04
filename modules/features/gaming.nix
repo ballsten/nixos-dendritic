@@ -1,8 +1,8 @@
 { inputs, ... }:
 {
   # Steam with Proton-GE and gamemode, plus Path of Exile tools (Path of
-  # Building, Sidekick and Better Trading in LibreWolf). Imported only
-  # by hosts that game (tiki-rig), never by workstation.
+  # Building, Sidekick, Looting Glass and Better Trading in LibreWolf).
+  # Imported only by hosts that game (tiki-rig), never by workstation.
   #
   # The Steam library is large, so it lives on its own filesystem at /games
   # (the host's @games subvolume) rather than in /persist. See
@@ -82,6 +82,85 @@
             profile = ''export PATH="${xdg-open}/bin:$PATH"'';
             passthru.icon = "${pkgs.appimageTools.extract { inherit pname version src; }}/Sidekick.png";
           };
+
+        # Looting Glass, a Wayland-native PoE 1 and 2 price checker: a
+        # layer-shell overlay over the game, a virtual keyboard to copy the
+        # hovered item and data-control to read it. Not in nixpkgs.
+        lootingglass =
+          let
+            # cxx-qt asks qmake where each Qt module is, so it needs one
+            # prefix holding all of them (as rimstack in nixpkgs does).
+            qtBuildEnv = pkgs.qt6.env "lootingglass-qt" [ pkgs.kdePackages.qtdeclarative ];
+          in
+          pkgs.rustPlatform.buildRustPackage (finalAttrs: {
+            pname = "lootingglass";
+            version = "0.10.0";
+            src = pkgs.fetchFromGitHub {
+              owner = "looting-glass";
+              repo = "desktop";
+              tag = "v${finalAttrs.version}";
+              hash = "sha256-n2kyfxiXtZmXUZyeSyfToW4Qc/fI7vmX48kflH84EOk=";
+            };
+            cargoHash = "sha256-L1UG1KbDVtPhTlif2k+FkPQ5Q9TP91mXaOZ0YDSdopk=";
+
+            nativeBuildInputs = [
+              pkgs.pkg-config
+              pkgs.kdePackages.wrapQtAppsHook
+            ];
+            buildInputs = with pkgs.kdePackages; [
+              # rustls' crypto (aws-lc-rs), linked to the system copy.
+              pkgs.aws-lc
+              qtbase
+              qtdeclarative
+              qtwayland
+              qtsvg
+              layer-shell-qt
+              kirigami
+              qqc2-desktop-style
+              # KDE's Qt platform theme, which fills the app palette from
+              # ~/.config/kdeglobals (Noctalia's colours, from theme).
+              plasma-integration
+            ];
+
+            # The overlay draws from the app palette, which only a platform
+            # theme sets; without one it's Qt's light default. Only for this
+            # app, so other Qt apps are left as they are.
+            qtWrapperArgs = [ "--set QT_QPA_PLATFORMTHEME kde" ];
+
+            # The Qt setup hook sets QMAKE, so override it here.
+            preConfigure = ''
+              export QMAKE=${qtBuildEnv}/bin/qmake
+            '';
+
+            # The linker puts the build-only Qt prefix in the RPATH, which
+            # would keep it and its -dev outputs in the closure. Point it
+            # at the Qt libraries themselves.
+            preFixup = ''
+              patchelf --set-rpath "$(patchelf --print-rpath $out/bin/lootingglass \
+                | sed 's#${qtBuildEnv}/lib#${pkgs.kdePackages.qtbase}/lib:${pkgs.kdePackages.qtdeclarative}/lib#')" \
+                $out/bin/lootingglass
+            '';
+            disallowedReferences = [ qtBuildEnv ];
+
+            # The tests need a display.
+            doCheck = false;
+
+            # The desktop file's name is the app ID the GlobalShortcuts
+            # portal looks up, so keep it.
+            postInstall = ''
+              install -Dm644 data/dev.lootingglass.LootingGlass.desktop \
+                $out/share/applications/dev.lootingglass.LootingGlass.desktop
+              install -Dm644 data/icons/dev.lootingglass.LootingGlass.svg \
+                $out/share/icons/hicolor/scalable/apps/dev.lootingglass.LootingGlass.svg
+            '';
+
+            meta = {
+              description = "Wayland-native price checker for Path of Exile 1 and 2";
+              homepage = "https://github.com/looting-glass/desktop";
+              license = lib.licenses.gpl3Plus;
+              mainProgram = "lootingglass";
+            };
+          });
 
         # Writes a launcher entry for each installed Steam game, from the
         # library's app manifests, and removes the entries of games that
@@ -175,6 +254,7 @@
       {
         home = {
           packages = with pkgs; [
+            lootingglass
             rusty-path-of-building
             sidekick-open
           ];
@@ -191,9 +271,17 @@
               ".local/share/RustyPathOfBuilding2"
               # Sidekick: settings, league and price cache (sidekick.db).
               ".config/sidekick"
+              # Looting Glass: settings, league and theme (config.toml).
+              ".config/lootingglass"
             ];
           };
         };
+
+        # Looting Glass registers its shortcuts through Umbriel's
+        # GlobalShortcuts portal, asking for Ctrl+D. Umbriel binds can't be
+        # limited to the game, so that would take Ctrl+D from every app;
+        # Mod+D is free. Umbriel asks once to approve it.
+        programs.umbriel.settings.global_shortcuts."dev.lootingglass.LootingGlass"."price-check" = "Mod+D";
 
         systemd.user = {
           services = {
