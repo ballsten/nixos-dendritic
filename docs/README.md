@@ -17,6 +17,7 @@ One page per feature in `modules/features/`, named after it.
 |---|---|
 | [app-workspaces](features/app-workspaces.md) | Apps on named workspaces of their own, toggled with `Mod+Alt+<letter>` |
 | [calculator](features/calculator.md) | GNOME Calculator, pinned on top and toggled with `Mod+C` |
+| [claude-desktop](features/claude-desktop.md) | Claude Desktop: Chat, Claude Code and Cowork |
 | [desktop](features/desktop.md) | Umbriel compositor, Noctalia shell, greeter and audio |
 | [direnv](features/direnv.md) | Loads a repo's dev shell on `cd` |
 | [element](features/element.md) | Element Matrix client, with its key in the keyring |
@@ -144,6 +145,7 @@ for the format.
 | [0051](decisions/0051-librewolf-real-time-zone.md) | LibreWolf tells every site the real time zone, not UTC |
 | [0052](decisions/0052-librewolf-canvas-extraction.md) | LibreWolf lets pages read back their canvases |
 | [0053](decisions/0053-looting-glass.md) | Looting Glass on trial as the PoE price checker, alongside Sidekick |
+| [0054](decisions/0054-claude-desktop-fhs.md) | Claude Desktop from Anthropic's .deb, in an FHS environment |
 
 ## Writing a page
 

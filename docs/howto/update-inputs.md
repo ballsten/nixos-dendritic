@@ -64,6 +64,7 @@ and `hash`. Check each one for a newer release:
 |---|---|---|
 | [Sidekick](../features/gaming.md#sidekick) | `modules/features/gaming.nix` | `gh release view -R Sidekick-Poe/Sidekick --json tagName -q .tagName` |
 | [Looting Glass](../features/gaming.md#looting-glass) | `modules/features/gaming.nix` | `gh release view -R looting-glass/desktop --json tagName -q .tagName` |
+| [Claude Desktop](../features/claude-desktop.md) | `modules/features/claude-desktop.nix` | `curl -fsSL https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages \| grep "^Version:" \| sort -V \| tail -1` |
 
 If there's a newer one, set `version` to it, then get the new `hash`:
 

@@ -31,9 +31,9 @@ the session.
 Chromium and Electron apps choose a keyring from the desktop they run on.
 They don't recognise Umbriel (`XDG_CURRENT_DESKTOP=umbriel`), so they fall
 back to `basic_text`, a fixed built-in key, even with gnome-keyring running.
-An app that should use the keyring is started with
+Apps that should use the keyring are started with
 `--password-store=gnome-libsecret`, in the feature that installs it, as
-[element](element.md) is.
+[element](element.md) and [claude-desktop](claude-desktop.md) are.
 
 The Teams Chromium ([teams](teams.md)) is started that way too. LibreWolf
 isn't a Chromium or Electron app and keeps its own key store; its
