@@ -45,6 +45,21 @@
           ln -s ${pkgs.OVMF.fd}/FV/OVMF_CODE.fd $out/share/OVMF/OVMF_CODE.fd
         '';
 
+        # The app narrows its own PATH to system directories at start
+        # (/usr/bin, /run/current-system/sw/bin, ...), and opens links with
+        # xdg-open under that PATH. Home-manager's packages, LibreWolf
+        # among them, aren't on it, so xdg-open finds no browser and sign-in
+        # never opens. This xdg-open, first on PATH in the FHS environment,
+        # runs the real one from the user's systemd manager instead: full
+        # PATH, and the browser starts outside the sandbox, so it doesn't
+        # close with Claude.
+        xdg-open = lib.hiPrio (
+          pkgs.writeShellScriptBin "xdg-open" ''
+            exec ${lib.getExe' pkgs.systemd "systemd-run"} --user --collect --quiet \
+              ${lib.getExe' pkgs.xdg-utils "xdg-open"} "$@"
+          ''
+        );
+
         fhsArgs = pkgs.appimageTools.defaultFhsEnvArgs;
 
         claude-desktop = pkgs.buildFHSEnv (
@@ -62,6 +77,7 @@
                 # The VM. The app bundles its own virtiofsd.
                 p.qemu_kvm
                 p.xdg-utils
+                xdg-open
               ];
             # Electron doesn't recognise Umbriel as a desktop with a
             # keyring and falls back to a plaintext store, where the login
