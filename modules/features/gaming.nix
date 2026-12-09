@@ -238,6 +238,77 @@
           '';
         };
 
+        # Installs PoE 2 build planner files (.build) into the game's
+        # BuildPlanner folder in its Proton prefix: from the zips or .build
+        # files given, or else the newest zip in Downloads. Each source is
+        # removed once its builds are in place.
+        poe2-build = pkgs.writeShellApplication {
+          name = "poe2-build";
+          runtimeInputs = with pkgs; [
+            coreutils
+            findutils
+            gnugrep
+            unzip
+            xdg-user-dirs
+          ];
+          text = ''
+            dest="$HOME/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2"
+            if [ ! -d "$dest" ]; then
+              echo "poe2-build: no PoE 2 Proton prefix at $dest; start the game once first." >&2
+              exit 1
+            fi
+            dest="$dest/BuildPlanner"
+            mkdir -p "$dest"
+
+            if [ "$#" -eq 0 ]; then
+              downloads=$(xdg-user-dir DOWNLOAD)
+              # xdg-user-dir answers $HOME when the folder isn't configured.
+              [ "$downloads" != "$HOME" ] || downloads="$HOME/Downloads"
+              newest=$(find "$downloads" -maxdepth 1 -type f -iname '*.zip' -printf '%T@ %p\n' \
+                | sort -n | tail -n 1 | cut -d ' ' -f 2-)
+              if [ -z "$newest" ]; then
+                echo "poe2-build: no zip in $downloads" >&2
+                exit 1
+              fi
+              set -- "$newest"
+            fi
+
+            status=0
+            for src in "$@"; do
+              if [ ! -f "$src" ]; then
+                echo "poe2-build: $src: not a file" >&2
+                status=1
+                continue
+              fi
+              case "$src" in
+                *.zip | *.ZIP)
+                  if ! builds=$(unzip -Z1 "$src" | grep -i '\.build$'); then
+                    echo "poe2-build: $src: no .build files, left in place" >&2
+                    status=1
+                    continue
+                  fi
+                  # Flat, as the game only lists the folder's own files.
+                  unzip -q -o -j -C "$src" '*.build' -d "$dest"
+                  while IFS= read -r build; do
+                    echo "installed ''${build##*/}"
+                  done <<<"$builds"
+                  ;;
+                *.build | *.BUILD)
+                  cp -f "$src" "$dest/"
+                  echo "installed ''${src##*/}"
+                  ;;
+                *)
+                  echo "poe2-build: $src: not a .zip or .build file" >&2
+                  status=1
+                  continue
+                  ;;
+              esac
+              rm -f "$src"
+            done
+            exit "$status"
+          '';
+        };
+
         # Starts Sidekick, which opens its page, or opens the page if it's
         # already running.
         sidekick-open = pkgs.writeShellApplication {
@@ -255,6 +326,7 @@
         home = {
           packages = with pkgs; [
             lootingglass
+            poe2-build
             rusty-path-of-building
             sidekick-open
           ];

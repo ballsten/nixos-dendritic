@@ -27,7 +27,7 @@ that game import it; it is never part of `workstation`.
 ## User side
 
 Every home-manager user on the host gets `rusty-path-of-building` (Path of
-Building for PoE 1 and 2), [Sidekick](#sidekick),
+Building for PoE 1 and 2), [Sidekick](#sidekick), [`poe2-build`](#installing-poe-2-builds),
 [Looting Glass](#looting-glass) and [launcher entries for Steam games](#steam-games-in-the-launcher) through
 `home-manager.sharedModules`.
 
@@ -145,6 +145,27 @@ support is new and upstream calls it experimental.
 - **Data:** settings, league and theme in `~/.config/lootingglass`, which
   is persisted. `~/.local/state/lootingglass` only holds its lock file
   and is wiped.
+
+## Installing PoE 2 builds
+
+Build guides for the game's build planner come as zips of `.build`
+files, which the game reads from `Documents/My Games/Path of Exile
+2/BuildPlanner` in its Proton prefix (app 2694490). `poe2-build` puts
+them there:
+
+- `poe2-build` with no arguments installs the newest zip in the
+  Downloads folder.
+- `poe2-build <file>...` installs the zips or `.build` files given.
+- Each zip's `.build` files are extracted flat into `BuildPlanner`,
+  replacing any with the same name, so a guide's updated zip just
+  overwrites the old builds. Each source file is deleted once its builds
+  are in place; a zip with no `.build` files is left alone.
+- It's a script rather than a fish function so it brings its own
+  `unzip` and runs from any shell. It only knows the default Steam
+  library, and stops if the game's prefix isn't there yet.
+
+The builds are kept with the rest of the Steam library on
+[`/games`](#the-games-filesystem).
 
 ## Better Trading
 
