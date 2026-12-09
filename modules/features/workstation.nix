@@ -27,6 +27,7 @@
       lazygit
       xdg-user-dirs
       obsidian
+      claude-desktop
       vesktop
       element
       calculator
