@@ -94,14 +94,14 @@
           in
           pkgs.rustPlatform.buildRustPackage (finalAttrs: {
             pname = "lootingglass";
-            version = "0.10.0";
+            version = "0.12.1";
             src = pkgs.fetchFromGitHub {
               owner = "looting-glass";
               repo = "desktop";
               tag = "v${finalAttrs.version}";
-              hash = "sha256-n2kyfxiXtZmXUZyeSyfToW4Qc/fI7vmX48kflH84EOk=";
+              hash = "sha256-wZ2Hq9hssBuqeTqlNgioYTBViumWoxBVrtiL2qEnHj0=";
             };
-            cargoHash = "sha256-L1UG1KbDVtPhTlif2k+FkPQ5Q9TP91mXaOZ0YDSdopk=";
+            cargoHash = "sha256-QVajq+jC5sKSx6KYxc9yJr2D0mCty7ybNkIbAgyL9O4=";
 
             nativeBuildInputs = [
               pkgs.pkg-config
