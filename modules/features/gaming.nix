@@ -56,10 +56,10 @@
         sidekick =
           let
             pname = "sidekick";
-            version = "2026.11.10";
+            version = "2026.12.5";
             src = pkgs.fetchurl {
               url = "https://github.com/Sidekick-Poe/Sidekick/releases/download/v${version}/Sidekick-linux-web-x64.AppImage";
-              hash = "sha256-QziJm633cVKdHof7Hnf5c75RjF5y0ty2RW7sLoleOCQ=";
+              hash = "sha256-yjts8717GVv5rDcCoT5U7yPUzMBiWi+8sWy4a0bmRD0=";
             };
             # Sidekick opens its page on start, and its links (trade site,
             # poe.ninja, wiki), with xdg-open. Run from sidekick.service,
@@ -94,14 +94,14 @@
           in
           pkgs.rustPlatform.buildRustPackage (finalAttrs: {
             pname = "lootingglass";
-            version = "0.12.1";
+            version = "0.13.0";
             src = pkgs.fetchFromGitHub {
               owner = "looting-glass";
               repo = "desktop";
               tag = "v${finalAttrs.version}";
-              hash = "sha256-wZ2Hq9hssBuqeTqlNgioYTBViumWoxBVrtiL2qEnHj0=";
+              hash = "sha256-PN77qtN+2qn9/jrTipmsuLruWAyyRTEEBaINaWwHeTs=";
             };
-            cargoHash = "sha256-QVajq+jC5sKSx6KYxc9yJr2D0mCty7ybNkIbAgyL9O4=";
+            cargoHash = "sha256-TSD57j8hOnR7JR8dezo0/2FHHVw/59Kc4CkHc1g/wYs=";
 
             nativeBuildInputs = [
               pkgs.pkg-config

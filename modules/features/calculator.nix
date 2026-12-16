@@ -29,7 +29,7 @@
             id=$(umbriel windows --json |
               jq -r 'first(.[] | select(.app_id == "${appId}") | .id) // empty')
             if [ -n "$id" ]; then
-              umbriel msg "window-close:$id"
+              umbriel msg window-close "$id"
             else
               exec gnome-calculator
             fi

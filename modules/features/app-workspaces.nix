@@ -25,6 +25,11 @@
         inherit (lib) types mkOption;
         cfg = config.appWorkspaces;
 
+        # Named workspaces are global in Umbriel: switching to one moves
+        # focus to the monitor holding it. Without a home output, pull it
+        # onto the focused monitor instead, so the key acts where you are.
+        pull = lib.optionalString (cfg.output == null) " --pull";
+
         # Shows the workspace, starting each of its apps that isn't running.
         # Pressed again while the workspace shows, it switches back to the
         # workspace it replaced. workspace-focus-last can't do that: it acts
@@ -64,14 +69,14 @@
                     .index // empty' \
                   <<<"$workspaces")
                 if [ -n "$index" ]; then
-                  umbriel msg workspace-switch "$index" --output "$out"
+                  umbriel msg workspace-switch --index "$index" --output "$out"
                 fi
                 exit 0
               fi
 
               printf '%s\n' "$active" >"$state"
-              # --name, so the name is never read as a position.
-              umbriel msg workspace-switch --name "$ws" --output "$out"
+              # A bare word is always a name, never a position.
+              umbriel msg workspace-switch "$ws"${pull}
               window() {
                 umbriel windows --json |
                   jq -r --arg re "$1" 'first(.[] | select(.app_id // "" | test($re)) | .id) // empty'
@@ -90,7 +95,7 @@
                     [ -n "$(window "$re")" ] && break
                   done
                 elif [ -z "$focused" ]; then
-                  umbriel msg "window-focus:$id"
+                  umbriel msg window-focus "$id"
                   focused=1
                 fi
               '') (lib.attrValues workspace.apps)}
@@ -103,9 +108,9 @@
             type = types.nullOr types.str;
             default = null;
             description = ''
-              Output the app workspaces live on. null puts them on every
-              output and toggles the focused one, which suits a host with
-              one monitor.
+              Output the app workspaces live on. null gives them no home
+              output, and the key pulls the workspace onto the focused
+              output, which suits a host with one monitor.
             '';
           };
 
@@ -164,14 +169,14 @@
             # first in the bar and the one the output starts on. The app
             # workspaces' windows open at the workspace's width.
             workspace = lib.mkMerge [
-              (lib.mkBefore [ ({ name = "Main"; } // onOutput { inherit (cfg) output; }) ])
+              (lib.mkBefore [ ({ name = "Main"; } // onOutput { home_output = cfg.output; }) ])
               (lib.mapAttrsToList (
                 name: workspace:
                 {
                   inherit name;
                   layout.scrolling.default_extent_fraction = workspace.width;
                 }
-                // onOutput { inherit (cfg) output; }
+                // onOutput { home_output = cfg.output; }
               ) cfg.workspaces)
             ];
 
@@ -197,25 +202,19 @@
                   repeat = false;
                 }
               ) cfg.workspaces
-              // (
-                let
-                  # --name, so the name is never read as a position.
-                  main = "--name Main${lib.optionalString (cfg.output != null) " --output ${cfg.output}"}";
-                in
-                {
-                  # Main has no apps, so its key only switches to it.
-                  # Mod+Shift+M moves the focused window there and follows
-                  # it, as Mod+Shift+<n> does for a numbered workspace.
-                  "Mod+Alt+M" = {
-                    action = "workspace-switch ${main}";
-                    repeat = false;
-                  };
-                  "Mod+Shift+M" = {
-                    action = "window-move-to-workspace ${main}";
-                    repeat = false;
-                  };
-                }
-              );
+              // {
+                # Main has no apps, so its key only switches to it.
+                # Mod+Shift+M moves the focused window there and follows
+                # it, as Mod+Shift+<n> does for a numbered workspace.
+                "Mod+Alt+M" = {
+                  action = "workspace-switch Main${pull}";
+                  repeat = false;
+                };
+                "Mod+Shift+M" = {
+                  action = "window-move-to-workspace Main";
+                  repeat = false;
+                };
+              };
           };
       };
   };
