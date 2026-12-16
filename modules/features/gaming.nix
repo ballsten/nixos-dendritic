@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   # Steam with Proton-GE and gamemode, plus Path of Exile tools (Path of
-  # Building, Sidekick, Looting Glass and Better Trading in LibreWolf).
+  # Building, Looting Glass and Better Trading in LibreWolf).
   # Imported only by hosts that game (tiki-rig), never by workstation.
   #
   # The Steam library is large, so it lives on its own filesystem at /games
@@ -49,40 +49,6 @@
     homeManager.gaming =
       { lib, pkgs, ... }:
       let
-        # Sidekick, the PoE price checker, in its web variant: a local server
-        # with the UI in the browser. Unlike its desktop build and Awakened
-        # PoE Trade, it uses no X11 hotkeys or overlay, so it works with the
-        # game on native Wayland. Not in nixpkgs.
-        sidekick =
-          let
-            pname = "sidekick";
-            version = "2026.12.5";
-            src = pkgs.fetchurl {
-              url = "https://github.com/Sidekick-Poe/Sidekick/releases/download/v${version}/Sidekick-linux-web-x64.AppImage";
-              hash = "sha256-yjts8717GVv5rDcCoT5U7yPUzMBiWi+8sWy4a0bmRD0=";
-            };
-            # Sidekick opens its page on start, and its links (trade site,
-            # poe.ninja, wiki), with xdg-open. Run from sidekick.service,
-            # that would start the browser inside the service and stop it
-            # with Sidekick. This xdg-open, first on PATH in the AppImage
-            # sandbox, opens them as a separate transient unit.
-            xdg-open = pkgs.writeShellScriptBin "xdg-open" ''
-              exec ${lib.getExe' pkgs.systemd "systemd-run"} --user --collect --quiet \
-                ${lib.getExe' pkgs.xdg-utils "xdg-open"} "$@"
-            '';
-          in
-          pkgs.appimageTools.wrapType2 {
-            inherit pname version src;
-            # .NET's globalization and TLS.
-            extraPkgs = p: [
-              p.icu
-              p.openssl
-            ];
-            # Runs after the sandbox's /etc/profile puts /usr/bin first.
-            profile = ''export PATH="${xdg-open}/bin:$PATH"'';
-            passthru.icon = "${pkgs.appimageTools.extract { inherit pname version src; }}/Sidekick.png";
-          };
-
         # Looting Glass, a Wayland-native PoE 1 and 2 price checker: a
         # layer-shell overlay over the game, a virtual keyboard to copy the
         # hovered item and data-control to read it. Not in nixpkgs.
@@ -308,19 +274,6 @@
             exit "$status"
           '';
         };
-
-        # Starts Sidekick, which opens its page, or opens the page if it's
-        # already running.
-        sidekick-open = pkgs.writeShellApplication {
-          name = "sidekick-open";
-          runtimeInputs = [ pkgs.xdg-utils ];
-          text = ''
-            if systemctl --user is-active --quiet sidekick.service; then
-              exec xdg-open http://localhost:5000
-            fi
-            exec systemctl --user start sidekick.service
-          '';
-        };
       in
       {
         home = {
@@ -328,7 +281,6 @@
             lootingglass
             poe2-build
             rusty-path-of-building
-            sidekick-open
           ];
 
           persistence = {
@@ -341,8 +293,6 @@
               # Path of Building for PoE 1 and 2: builds and settings.
               ".local/share/RustyPathOfBuilding1"
               ".local/share/RustyPathOfBuilding2"
-              # Sidekick: settings, league and price cache (sidekick.db).
-              ".config/sidekick"
               # Looting Glass: settings, league and theme (config.toml).
               ".config/lootingglass"
             ];
@@ -357,16 +307,6 @@
 
         systemd.user = {
           services = {
-            # Started on demand by sidekick-open, stopped from the launcher
-            # or at logout.
-            sidekick = {
-              Unit = {
-                Description = "Sidekick price checker for Path of Exile";
-                PartOf = [ "graphical-session.target" ];
-              };
-              Service.ExecStart = lib.getExe sidekick;
-            };
-
             # Run at login, and by the path unit below.
             steam-launcher-entries = {
               Unit.Description = "Launcher entries for installed Steam games";
@@ -388,23 +328,6 @@
               "%h/.local/share/applications"
             ];
             Install.WantedBy = [ "default.target" ];
-          };
-        };
-
-        xdg.desktopEntries = {
-          sidekick = {
-            name = "Sidekick";
-            comment = "Price check Path of Exile items";
-            exec = lib.getExe sidekick-open;
-            inherit (sidekick) icon;
-            categories = [ "Game" ];
-          };
-          sidekick-stop = {
-            name = "Stop Sidekick";
-            comment = "Stop the Sidekick server";
-            exec = "systemctl --user stop sidekick.service";
-            inherit (sidekick) icon;
-            categories = [ "Game" ];
           };
         };
       };

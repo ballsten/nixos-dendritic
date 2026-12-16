@@ -1,6 +1,8 @@
 # 0035: Sidekick Web replaces Awakened PoE Trade
 
-- **Status:** Accepted, 2026-10-09
+- **Status:** Superseded by
+  [0055](0055-looting-glass-replaces-sidekick.md), which removes Sidekick
+  in favour of Looting Glass.
 - **Issue:** #101
 - **PR:** None yet
 

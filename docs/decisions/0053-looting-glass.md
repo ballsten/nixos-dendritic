@@ -1,6 +1,8 @@
 # 0053: Looting Glass on trial as the PoE price checker
 
-- **Status:** Accepted, 2026-12-04
+- **Status:** Superseded by
+  [0055](0055-looting-glass-replaces-sidekick.md), which ends the trial
+  and removes Sidekick.
 
 ## Context
 

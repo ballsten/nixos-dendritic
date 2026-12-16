@@ -49,11 +49,10 @@ others), and opens links with `xdg-open` under that `PATH`. LibreWolf is
 a home-manager package in `/etc/profiles/per-user/<user>/bin`, so
 `xdg-open` couldn't find it, and clicking **Continue with Google** did
 nothing. The FHS environment's `xdg-open` instead passes the link to the
-real one through `systemd-run --user`, which has the full `PATH`, as
-Sidekick does in [gaming](gaming.md). The browser then runs outside the
-sandbox and stays open when Claude closes. Claude Code sessions in the
-app get the login shell's `PATH` back, so this only affects opening
-links and files.
+real one through `systemd-run --user`, which has the full `PATH`. The
+browser then runs outside the sandbox and stays open when Claude closes.
+Claude Code sessions in the app get the login shell's `PATH` back, so
+this only affects opening links and files.
 
 Sign-in comes back to the app through a `claude://` link. The app
 registers itself as the handler by writing `mimeapps.list`, which
