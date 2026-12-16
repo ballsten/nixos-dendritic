@@ -126,7 +126,7 @@ for the format.
 | [0032](decisions/0032-git-push-over-ssh.md) | git pushes to GitHub over SSH, whatever the remote URL |
 | [0033](decisions/0033-noctalia-idle.md) | Noctalia handles idle lock and screen-off |
 | [0034](decisions/0034-teams-idle-detection.md) | Teams gets the Idle Detection API through a Brave policy (superseded by 0047) |
-| [0035](decisions/0035-sidekick-web.md) | Sidekick Web replaces Awakened PoE Trade |
+| [0035](decisions/0035-sidekick-web.md) | Sidekick Web replaces Awakened PoE Trade (superseded by 0055) |
 | [0036](decisions/0036-no-vrr-on-tiki-rig.md) | No variable refresh rate on tiki-rig |
 | [0037](decisions/0037-nordvpn-wireguard.md) | NordVPN over WireGuard in NetworkManager |
 | [0038](decisions/0038-nordvpn-block-ipv6.md) | Block IPv6 while NordVPN is up |
@@ -144,8 +144,9 @@ for the format.
 | [0050](decisions/0050-losslesscut.md) | LosslessCut on tiki-rig for cutting squash footage, not a full editor |
 | [0051](decisions/0051-librewolf-real-time-zone.md) | LibreWolf tells every site the real time zone, not UTC |
 | [0052](decisions/0052-librewolf-canvas-extraction.md) | LibreWolf lets pages read back their canvases |
-| [0053](decisions/0053-looting-glass.md) | Looting Glass on trial as the PoE price checker, alongside Sidekick |
+| [0053](decisions/0053-looting-glass.md) | Looting Glass on trial as the PoE price checker, alongside Sidekick (superseded by 0055) |
 | [0054](decisions/0054-claude-desktop-fhs.md) | Claude Desktop from Anthropic's .deb, in an FHS environment |
+| [0055](decisions/0055-looting-glass-replaces-sidekick.md) | Looting Glass replaces Sidekick as the PoE price checker |
 
 ## Writing a page
 
