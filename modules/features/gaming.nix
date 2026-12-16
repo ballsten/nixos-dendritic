@@ -56,10 +56,10 @@
         sidekick =
           let
             pname = "sidekick";
-            version = "2026.11.10";
+            version = "2026.12.5";
             src = pkgs.fetchurl {
               url = "https://github.com/Sidekick-Poe/Sidekick/releases/download/v${version}/Sidekick-linux-web-x64.AppImage";
-              hash = "sha256-QziJm633cVKdHof7Hnf5c75RjF5y0ty2RW7sLoleOCQ=";
+              hash = "sha256-yjts8717GVv5rDcCoT5U7yPUzMBiWi+8sWy4a0bmRD0=";
             };
             # Sidekick opens its page on start, and its links (trade site,
             # poe.ninja, wiki), with xdg-open. Run from sidekick.service,
