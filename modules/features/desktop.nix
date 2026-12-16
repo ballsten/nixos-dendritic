@@ -7,6 +7,53 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
+  # Checks each host's generated Umbriel config with that host's Umbriel,
+  # so a release that changes the config syntax fails `nix flake check`
+  # instead of dropping keybinds at login. Warnings fail it too: Umbriel
+  # only warns about a keybind it ignores.
+  perSystem =
+    {
+      pkgs,
+      lib,
+      system,
+      ...
+    }:
+    {
+      checks =
+        lib.concatMapAttrs
+          (
+            host: nixos:
+            lib.concatMapAttrs (
+              user: hm:
+              lib.optionalAttrs (hm.programs.umbriel.enable or false) {
+                "umbriel-config-${host}-${user}" =
+                  pkgs.runCommand "umbriel-config-${host}-${user}"
+                    {
+                      nativeBuildInputs = [
+                        nixos.config.programs.umbriel.package
+                        pkgs.jq
+                      ];
+                    }
+                    ''
+                      export HOME=$TMPDIR
+                      umbriel config validate --json \
+                        -c ${hm.xdg.configFile."umbriel/config.toml".source} >result.json || true
+                      if ! jq -e '.valid and (.diagnostics == [])' result.json >/dev/null; then
+                        jq -r '.diagnostics[] | "\(.severity): \(.message)"' result.json >&2
+                        exit 1
+                      fi
+                      touch $out
+                    '';
+              }
+            ) (nixos.config.home-manager.users or { })
+          )
+          (
+            lib.filterAttrs (
+              _: nixos: nixos.pkgs.stdenv.hostPlatform.system == system
+            ) inputs.self.nixosConfigurations
+          );
+    };
+
   # Umbriel compositor, Noctalia shell and noctalia-greeter. Umbriel runs as a
   # systemd user session that pulls in graphical-session.target, which starts
   # the Noctalia user service.

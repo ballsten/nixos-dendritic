@@ -39,6 +39,13 @@ Every home-manager user on the host gets `homeManager.desktop` through
   binary cache. The generated config includes the packaged default config
   first, so its keybinds and rules are kept and settings here override
   them.
+- `nix flake check` runs `umbriel config validate` on each user's
+  generated config with the host's Umbriel (the
+  `umbriel-config-<host>-<user>` checks), so an Umbriel release that
+  changes the config syntax fails the update PR rather than the login.
+  Umbriel only warns about a keybind it can't parse, and loads the rest,
+  so a warning fails the check too. It reads the file only: actions sent
+  from scripts with `umbriel msg` aren't checked.
 - Umbriel asks before it gives an app a global shortcut through the
   GlobalShortcuts portal, and only a physical <kbd>Enter</kbd> approves
   it. It remembers approvals in `~/.local/state/umbriel`, which is
