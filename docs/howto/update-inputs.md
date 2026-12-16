@@ -87,6 +87,15 @@ build after bumping.
 
 A new package pinned like this adds a row here.
 
+Some flake inputs are pinned to a release tag instead, so `nix flake
+update` keeps them where they are. Bump each to match:
+
+| Input | Module | Bump when |
+|---|---|---|
+| `umbriel` | `modules/features/desktop.nix` | the `umbriel-input-<host>` checks fail: nixpkgs moved to another Umbriel. Set `umbrielVersion` to that version, then `nix run .#write-flake` and `nix flake lock` |
+
+A new input pinned to a tag adds a row here.
+
 ## 6. Open the PR
 
 Paste the table `just update` printed (`git diff flake.lock` has the same

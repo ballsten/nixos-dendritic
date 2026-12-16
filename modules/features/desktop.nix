@@ -1,16 +1,26 @@
 { inputs, ... }:
+let
+  # The Umbriel release the umbriel input is pinned to. It has to match the
+  # Umbriel that nixpkgs installs, so the home-manager module's options
+  # match the binary.
+  umbrielVersion = "1.0.0";
+in
 {
   # Only for its home-manager module (programs.umbriel.settings). The
   # compositor itself comes from nixpkgs via the NixOS programs.umbriel.
   flake-file.inputs.umbriel = {
-    url = "github:noctalia-dev/umbriel";
+    url = "github:noctalia-dev/umbriel/v${umbrielVersion}";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # Checks each host's generated Umbriel config with that host's Umbriel,
-  # so a release that changes the config syntax fails `nix flake check`
-  # instead of dropping keybinds at login. Warnings fail it too: Umbriel
-  # only warns about a keybind it ignores.
+  # umbriel-input-<host> fails when the host's Umbriel isn't the release
+  # the input is pinned to, so an input update that moves nixpkgs' Umbriel
+  # also bumps the pin.
+  #
+  # umbriel-config-<host>-<user> checks each host's generated Umbriel
+  # config with that host's Umbriel, so a release that changes the config
+  # syntax fails `nix flake check` instead of dropping keybinds at login.
+  # Warnings fail it too: Umbriel only warns about a keybind it ignores.
   perSystem =
     {
       pkgs,
@@ -23,7 +33,23 @@
         lib.concatMapAttrs
           (
             host: nixos:
-            lib.concatMapAttrs (
+            lib.optionalAttrs nixos.config.programs.umbriel.enable {
+              "umbriel-input-${host}" =
+                let
+                  inherit (nixos.config.programs.umbriel.package) version;
+                in
+                pkgs.runCommand "umbriel-input-${host}" { } (
+                  if version == umbrielVersion then
+                    "touch $out"
+                  else
+                    ''
+                      echo "${host} runs Umbriel ${version}, but the umbriel input is pinned to v${umbrielVersion}." >&2
+                      echo "Set umbrielVersion in modules/features/desktop.nix to ${version}." >&2
+                      exit 1
+                    ''
+                );
+            }
+            // lib.concatMapAttrs (
               user: hm:
               lib.optionalAttrs (hm.programs.umbriel.enable or false) {
                 "umbriel-config-${host}-${user}" =

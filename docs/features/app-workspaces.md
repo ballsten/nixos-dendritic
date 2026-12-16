@@ -97,6 +97,12 @@ rejects a name declared for more than one output. Without
 and the keys pull the workspace onto the focused monitor
 (`workspace-switch <name> --pull`), so they act where you are.
 
+A workspace with a home can still leave it: Umbriel moves it when its
+monitor is unplugged, and `workspace-move-to-output` moves it by hand. The
+key then shows it where it is, and toggles back on that monitor. The
+window rules name only the workspace, not the monitor, so an app started
+while its workspace is away still opens there.
+
 ## What the key does
 
 Each workspace gets an `app-workspace-<name>` script on its key:

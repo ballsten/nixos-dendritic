@@ -40,7 +40,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     umbriel = {
-      url = "github:noctalia-dev/umbriel";
+      url = "github:noctalia-dev/umbriel/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

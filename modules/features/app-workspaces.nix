@@ -45,14 +45,24 @@
             ];
             text = ''
               ws=${lib.escapeShellArg name}
-              out=${lib.escapeShellArg (if cfg.output == null then "" else cfg.output)}
-              if [ -z "$out" ]; then
-                out=$(umbriel outputs --json |
-                  jq -r 'first((.[] | select(.focused)), (.[] | select(.enabled)) | .name) // empty')
-              fi
+              home=${lib.escapeShellArg (if cfg.output == null then "" else cfg.output)}
               state="''${XDG_RUNTIME_DIR:-/tmp}/app-workspace-$ws"
 
               workspaces=$(umbriel workspaces --json)
+              # The output the workspace shows on: with a home output, the
+              # one holding it now, as it may have moved off home (an
+              # unplugged monitor, workspace-move-to-output); without one,
+              # the focused output, which the switch pulls it onto.
+              if [ -n "$home" ]; then
+                out=$(jq -r --arg ws "$ws" \
+                  'first(.[] | select(.named and .name == $ws) | .output) // empty' \
+                  <<<"$workspaces")
+                out=''${out:-$home}
+              else
+                out=$(umbriel outputs --json |
+                  jq -r 'first((.[] | select(.focused)), (.[] | select(.enabled)) | .name) // empty')
+              fi
+
               active=$(jq -r --arg out "$out" --arg ws "$ws" \
                 'first(.[] | select(.output == $out and .active) |
                   if .named and .name == $ws then "shown" else .id end) // empty' \
@@ -108,7 +118,7 @@
             type = types.nullOr types.str;
             default = null;
             description = ''
-              Output the app workspaces live on. null gives them no home
+              Home output of the app workspaces. null gives them no home
               output, and the key pulls the workspace onto the focused
               output, which suits a host with one monitor.
             '';
@@ -180,17 +190,17 @@
               ) cfg.workspaces)
             ];
 
+            # A named workspace exists once, so default_workspace alone
+            # places the window on it, on whichever output holds it.
+            # default_output only picks where a missing workspace is made,
+            # which home_output already does.
             window_rule = lib.concatLists (
               lib.mapAttrsToList (
                 name: workspace:
-                map (
-                  app:
-                  {
-                    match.app_id = app.appId;
-                    default_workspace = name;
-                  }
-                  // onOutput { default_output = cfg.output; }
-                ) (lib.attrValues workspace.apps)
+                map (app: {
+                  match.app_id = app.appId;
+                  default_workspace = name;
+                }) (lib.attrValues workspace.apps)
               ) cfg.workspaces
             );
 
