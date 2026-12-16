@@ -87,11 +87,15 @@ appWorkspaces.workspaces.Work.apps.outlook = {
 
 ## Which monitor
 
-`appWorkspaces.output` puts every app workspace on one monitor. `tiki-rig`
-sets it to DP-3, the left monitor (see
-[tiki-rig](../hosts/tiki-rig.md#display)). Without it, as on
-`surface-laptop`, each monitor gets the workspaces and the key toggles the
-focused monitor's.
+`appWorkspaces.output` gives every app workspace, and `Main`, that monitor
+as its home (`home_output`). `tiki-rig` sets it to DP-3, the left monitor
+(see [tiki-rig](../hosts/tiki-rig.md#display)).
+
+A named workspace exists once, on one monitor at a time: Umbriel 1.0
+rejects a name declared for more than one output. Without
+`appWorkspaces.output`, as on `surface-laptop`, the workspaces have no home
+and the keys pull the workspace onto the focused monitor
+(`workspace-switch <name> --pull`), so they act where you are.
 
 ## What the key does
 
