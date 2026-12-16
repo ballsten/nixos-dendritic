@@ -173,3 +173,4 @@ Modules under `modules/flake/` also set `perSystem` outputs for
 | `packages.write-flake` | flake-file | `nix run .#write-flake` |
 | `checks.check-flake-file` | flake-file | `nix flake check`: fails if `flake.nix` differs from what the modules generate |
 | `checks.umbriel-config-<host>-<user>` | `features/desktop.nix` | `nix flake check`: validates each desktop user's generated Umbriel config with that host's Umbriel, failing on any error or warning |
+| `checks.umbriel-input-<host>` | `features/desktop.nix` | `nix flake check`: fails when the host's Umbriel isn't the release the `umbriel` input is pinned to |

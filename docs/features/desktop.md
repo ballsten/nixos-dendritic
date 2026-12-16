@@ -39,6 +39,13 @@ Every home-manager user on the host gets `homeManager.desktop` through
   binary cache. The generated config includes the packaged default config
   first, so its keybinds and rules are kept and settings here override
   them.
+- The `umbriel` input is pinned to the release tag of the Umbriel nixpkgs
+  installs (`umbrielVersion` in the module), so the home-manager module's
+  options match the compositor that reads them. Upstream's main branch
+  runs ahead of the release. The `umbriel-input-<host>` checks fail when
+  a host's Umbriel isn't that release, so an input update that moves
+  nixpkgs to a new Umbriel has to bump the tag too
+  ([update-inputs](../howto/update-inputs.md#5-check-pinned-packages)).
 - `nix flake check` runs `umbriel config validate` on each user's
   generated config with the host's Umbriel (the
   `umbriel-config-<host>-<user>` checks), so an Umbriel release that
