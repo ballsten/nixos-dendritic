@@ -25,6 +25,12 @@ just check
 just build surface-laptop
 ```
 
+`just check` also validates each host's generated Umbriel config with the
+updated Umbriel ([desktop](../features/desktop.md#user-side)). If it
+fails, the release changed the config syntax: fix the config in the
+update PR, using the Umbriel docs for the new version (`docs/user` in the
+`umbriel` input's source).
+
 A nixpkgs update usually changes the linux-surface kernel, which isn't in
 the binary cache and takes about two hours to build. Run that build in a
 terminal rather than in the background of another task.
