@@ -9,7 +9,7 @@ noctalia-greeter login screen, with PipeWire for audio.
 | Aspects | `nixos.desktop`, `homeManager.desktop` |
 | Hosts | All, through `workstation` |
 | Inputs | `umbriel` (home-manager module only) |
-| Persists | `/var/lib/bluetooth`; `~/.local/state/umbriel` |
+| Persists | `/var/lib/bluetooth`; `~/.local/state/umbriel`; `~/.local/state/wireplumber` |
 | Secrets | None |
 
 ## System side
@@ -27,6 +27,14 @@ noctalia-greeter login screen, with PipeWire for audio.
 - The default font packages.
 
 Bluetooth pairings are kept in `/var/lib/bluetooth`, which is persisted.
+
+WirePlumber remembers the volume and mute of each app's audio stream, keyed
+by its `application.name`, and puts them back when the app plays again. It
+also remembers the default output and input and each device's volume. It
+keeps all of this in `~/.local/state/wireplumber`, which the user side
+persists, so a per-app slider moved in Noctalia's audio panel survives a
+reboot. Path of Exile running through Proton, for example, is
+`PathOfExileSteam.exe`.
 
 ## User side
 

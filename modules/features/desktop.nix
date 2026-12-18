@@ -95,9 +95,16 @@
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
-      # Umbriel's approvals of apps' global shortcuts (global-shortcuts.json).
-      # Each needs a physical Enter, so they'd be asked again on every boot.
-      home.persistence."/persist".directories = [ ".local/state/umbriel" ];
+      home.persistence."/persist".directories = [
+        # Umbriel's approvals of apps' global shortcuts (global-shortcuts.json).
+        # Each needs a physical Enter, so they'd be asked again on every boot.
+        ".local/state/umbriel"
+        # WirePlumber's remembered volumes: each app's stream volume and mute
+        # (stream-properties), the default devices (default-nodes) and each
+        # device's volume. Noctalia's per-app sliders change these, so
+        # without it they reset on every boot.
+        ".local/state/wireplumber"
+      ];
 
       programs = {
         umbriel = {
