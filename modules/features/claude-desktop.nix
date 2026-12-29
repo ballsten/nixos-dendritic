@@ -15,7 +15,7 @@
       { lib, pkgs, ... }:
       let
         pname = "claude-desktop";
-        version = "19.28495.1";
+        version = "20.3155.2";
 
         # The .deb's files as Debian installs them, untouched: the FHS
         # environment gives the binaries the /lib64 loader they expect.
@@ -23,7 +23,7 @@
           inherit pname version;
           src = pkgs.fetchurl {
             url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_amd64.deb";
-            hash = "sha256-7gNp7lCd9oaaYYHqPPJdCBWo+4AomatZUbJi5Gj1sBE=";
+            hash = "sha256-6ZmRvvOIW1AjfAq9ZSWdLFAfHU+GY478cIMg8OnbzdA=";
           };
           nativeBuildInputs = [ pkgs.dpkg ];
           # The store can't hold chrome-sandbox's setuid bit, and Electron
