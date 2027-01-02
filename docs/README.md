@@ -39,6 +39,7 @@ One page per feature in `modules/features/`, named after it.
 | [nix-settings](features/nix-settings.md) | Nix daemon settings, GC and store optimisation |
 | [obsidian](features/obsidian.md) | Obsidian notes app, on the `Notes` workspace with `Mod+Alt+N` |
 | [outlook](features/outlook.md) | Outlook in the Teams Chromium, on the `Work` workspace |
+| [printing](features/printing.md) | Driverless printing to network printers, found automatically |
 | [prun](features/prun.md) | Prosperous Universe extensions in LibreWolf |
 | [roblox](features/roblox.md) | Roblox through Sober |
 | [screenshot](features/screenshot.md) | Screenshots on `Print` and `Mod+Shift+S`, copied for pasting into Obsidian |
@@ -147,6 +148,7 @@ for the format.
 | [0053](decisions/0053-looting-glass.md) | Looting Glass on trial as the PoE price checker, alongside Sidekick (superseded by 0055) |
 | [0054](decisions/0054-claude-desktop-fhs.md) | Claude Desktop from Anthropic's .deb, in an FHS environment |
 | [0055](decisions/0055-looting-glass-replaces-sidekick.md) | Looting Glass replaces Sidekick as the PoE price checker |
+| [0056](decisions/0056-driverless-printing.md) | Driverless printing, with printers discovered over mDNS |
 
 ## Writing a page
 

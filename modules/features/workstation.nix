@@ -33,6 +33,7 @@
       calculator
       screenshot
       thunar
+      printing
       impermanence
       secure-boot
       tpm-unlock
