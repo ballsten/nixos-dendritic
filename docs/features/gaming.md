@@ -112,19 +112,29 @@ Umbriel support is still marked experimental upstream.
 
 Build guides for the game's build planner come as zips of `.build`
 files, which the game reads from `Documents/My Games/Path of Exile
-2/BuildPlanner` in its Proton prefix (app 2694490). `poe2-build` puts
-them there:
+2/BuildPlanner` in its Proton prefix (app 2694490). `poe2-build` manages
+them. With no arguments it opens a menu; in its lists, <kbd>x</kbd>
+selects, <kbd>Enter</kbd> accepts and <kbd>Esc</kbd> goes back.
 
-- `poe2-build` with no arguments installs the newest zip in the
-  Downloads folder.
-- `poe2-build <file>...` installs the zips or `.build` files given.
-- Each zip's `.build` files are extracted flat into `BuildPlanner`,
-  replacing any with the same name, so a guide's updated zip just
-  overwrites the old builds. Each source file is deleted once its builds
-  are in place; a zip with no `.build` files is left alone.
-- It's a script rather than a fish function so it brings its own
-  `unzip` and runs from any shell. It only knows the default Steam
-  library, and stops if the game's prefix isn't there yet.
+- **Install** lists the zips in Downloads that hold `.build` files, newest
+  first. A zip whose builds are all installed already is named above the
+  list but can't be selected. The contents are compared, not just the
+  names, so a guide's updated zip is offered again and overwrites the old
+  builds.
+- **Remove** deletes installed builds, one `.build` file each. The game's
+  folder is flat, so which zip a build came from isn't known.
+- **Clear cache** deletes build zips from Downloads, installed or not.
+  Zips without `.build` files are never listed.
+
+Remove and Clear cache ask for confirmation first. Installing leaves the
+zip in Downloads; Clear cache is what deletes it.
+
+`poe2-build <file>...` skips the menu and installs the zips or `.build`
+files given.
+
+It's a script rather than a fish function so it brings its own `unzip`
+and `gum` and runs from any shell. It only knows the default Steam
+library, and stops if the game's prefix isn't there yet.
 
 The builds are kept with the rest of the Steam library on
 [`/games`](#the-games-filesystem).
