@@ -204,16 +204,18 @@
           '';
         };
 
-        # Installs PoE 2 build planner files (.build) into the game's
-        # BuildPlanner folder in its Proton prefix: from the zips or .build
-        # files given, or else the newest zip in Downloads. Each source is
-        # removed once its builds are in place.
+        # Manages PoE 2 build planner files (.build) in the game's
+        # BuildPlanner folder in its Proton prefix. With no arguments, a
+        # menu installs builds from the zips in Downloads, removes installed
+        # ones and deletes the zips; given zips or .build files, it installs
+        # those.
         poe2-build = pkgs.writeShellApplication {
           name = "poe2-build";
           runtimeInputs = with pkgs; [
             coreutils
+            diffutils
             findutils
-            gnugrep
+            gum
             unzip
             xdg-user-dirs
           ];
@@ -226,52 +228,155 @@
             dest="$dest/BuildPlanner"
             mkdir -p "$dest"
 
-            if [ "$#" -eq 0 ]; then
-              downloads=$(xdg-user-dir DOWNLOAD)
-              # xdg-user-dir answers $HOME when the folder isn't configured.
-              [ "$downloads" != "$HOME" ] || downloads="$HOME/Downloads"
-              newest=$(find "$downloads" -maxdepth 1 -type f -iname '*.zip' -printf '%T@ %p\n' \
-                | sort -n | tail -n 1 | cut -d ' ' -f 2-)
-              if [ -z "$newest" ]; then
-                echo "poe2-build: no zip in $downloads" >&2
-                exit 1
-              fi
-              set -- "$newest"
-            fi
+            downloads=$(xdg-user-dir DOWNLOAD)
+            # xdg-user-dir answers $HOME when the folder isn't configured.
+            [ "$downloads" != "$HOME" ] || downloads="$HOME/Downloads"
 
-            status=0
-            for src in "$@"; do
-              if [ ! -f "$src" ]; then
-                echo "poe2-build: $src: not a file" >&2
-                status=1
-                continue
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+
+            # Unpacks a zip's builds into $work/out, flat, as the game only
+            # lists the folder's own files. Fails if the zip has none.
+            unpack() {
+              rm -rf "$work/out"
+              mkdir "$work/out"
+              unzip -q -o -j -C "$1" '*.build' -d "$work/out" >/dev/null 2>&1 || true
+              [ -n "$(find "$work/out" -type f -print -quit)" ]
+            }
+
+            # Whether every build in $work/out is installed, unchanged.
+            unpacked_installed() {
+              local build
+              for build in "$work/out"/*; do
+                cmp -s "$build" "$dest/''${build##*/}" || return 1
+              done
+            }
+
+            install_file() {
+              local build
+              if [ ! -f "$1" ]; then
+                echo "poe2-build: $1: not a file" >&2
+                return 1
               fi
-              case "$src" in
-                *.zip | *.ZIP)
-                  if ! builds=$(unzip -Z1 "$src" | grep -i '\.build$'); then
-                    echo "poe2-build: $src: no .build files, left in place" >&2
-                    status=1
-                    continue
+              case "''${1,,}" in
+                *.zip)
+                  if ! unpack "$1"; then
+                    echo "poe2-build: $1: no .build files" >&2
+                    return 1
                   fi
-                  # Flat, as the game only lists the folder's own files.
-                  unzip -q -o -j -C "$src" '*.build' -d "$dest"
-                  while IFS= read -r build; do
+                  for build in "$work/out"/*; do
+                    cp -f "$build" "$dest/" || return 1
                     echo "installed ''${build##*/}"
-                  done <<<"$builds"
+                  done
                   ;;
-                *.build | *.BUILD)
-                  cp -f "$src" "$dest/"
-                  echo "installed ''${src##*/}"
+                *.build)
+                  cp -f "$1" "$dest/" || return 1
+                  echo "installed ''${1##*/}"
                   ;;
                 *)
-                  echo "poe2-build: $src: not a .zip or .build file" >&2
-                  status=1
-                  continue
+                  echo "poe2-build: $1: not a .zip or .build file" >&2
+                  return 1
                   ;;
               esac
-              rm -f "$src"
+            }
+
+            # Sorts the build zips in Downloads, newest first, into
+            # $installed and $available.
+            scan_downloads() {
+              local zip
+              installed=()
+              available=()
+              [ -d "$downloads" ] || return 0
+              while IFS= read -r zip; do
+                unpack "$downloads/$zip" || continue
+                if unpacked_installed; then
+                  installed+=("$zip")
+                else
+                  available+=("$zip")
+                fi
+              done < <(find "$downloads" -maxdepth 1 -type f -iname '*.zip' -printf '%T@ %f\n' \
+                | sort -rn | cut -d ' ' -f 2-)
+            }
+
+            # Lets the user pick any of the items after the header, into
+            # $picked. Fails if they cancel or pick nothing.
+            pick() {
+              local header="$1" out
+              shift
+              out=$(printf '%s\n' "$@" | gum choose --no-limit --height 15 --header "$header") || return 1
+              [ -n "$out" ] || return 1
+              mapfile -t picked <<<"$out"
+            }
+
+            menu_install() {
+              local zip
+              scan_downloads
+              for zip in "''${installed[@]}"; do
+                echo "already installed: $zip"
+              done
+              if [ "''${#available[@]}" -eq 0 ]; then
+                echo "No builds to install in $downloads."
+                return
+              fi
+              pick "Install which builds?" "''${available[@]}" || return 0
+              for zip in "''${picked[@]}"; do
+                install_file "$downloads/$zip" || true
+              done
+            }
+
+            menu_remove() {
+              local build builds
+              mapfile -t builds < <(find "$dest" -maxdepth 1 -type f -iname '*.build' -printf '%f\n' | sort -f)
+              if [ "''${#builds[@]}" -eq 0 ]; then
+                echo "No builds are installed."
+                return
+              fi
+              pick "Remove which builds?" "''${builds[@]}" || return 0
+              gum confirm "Remove ''${#picked[@]} installed build(s)?" || return 0
+              for build in "''${picked[@]}"; do
+                rm -f -- "$dest/$build"
+                echo "removed $build"
+              done
+            }
+
+            menu_clear() {
+              local zip
+              scan_downloads
+              if [ "$((''${#installed[@]} + ''${#available[@]}))" -eq 0 ]; then
+                echo "No build zips in $downloads."
+                return
+              fi
+              for zip in "''${available[@]}"; do
+                echo "not installed: $zip"
+              done
+              pick "Delete which zips from Downloads?" "''${installed[@]}" "''${available[@]}" || return 0
+              gum confirm "Delete ''${#picked[@]} zip(s) from Downloads?" || return 0
+              for zip in "''${picked[@]}"; do
+                rm -f -- "$downloads/$zip"
+                echo "deleted $zip"
+              done
+            }
+
+            if [ "$#" -gt 0 ]; then
+              status=0
+              for src in "$@"; do
+                install_file "$src" || status=1
+              done
+              exit "$status"
+            fi
+
+            if [ ! -t 0 ]; then
+              echo "poe2-build: the menu needs a terminal; or give the files to install" >&2
+              exit 1
+            fi
+            while action=$(gum choose --header "PoE 2 builds" "Install" "Remove" "Clear cache" "Quit"); do
+              case "$action" in
+                Install) menu_install ;;
+                Remove) menu_remove ;;
+                "Clear cache") menu_clear ;;
+                *) break ;;
+              esac
             done
-            exit "$status"
           '';
         };
       in
